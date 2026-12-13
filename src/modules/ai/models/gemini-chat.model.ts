@@ -15,13 +15,11 @@ export class GeminiChatModel implements AiModel {
     ) {
         this.model = new ChatGoogleGenerativeAI({
             model: this.aiconfigs.model || 'gemini-3.1-flash-lite-preview',
-            apiKey: this.aiconfigs.api_key,
         });
     }
 
     async invoke(prompt: string): Promise<string > {
         const response = await this.model.invoke(prompt);
-
         return response.content.toString();
     }
 }

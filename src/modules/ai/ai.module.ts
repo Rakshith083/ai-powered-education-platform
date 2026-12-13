@@ -13,6 +13,7 @@ import { Course } from '../courses/courses.entity';
 import { InterestAgent } from './agents/interest.agent';
 import { InterestExtractorProvider } from './provider/interest-extractor.provider.ts';
 import { OllamaChatModel } from './models/ollama-chat.model';
+import { GroqChatModel } from './models/groq-chat.model';
 
 @Module({
   imports: [
@@ -27,25 +28,23 @@ import { OllamaChatModel } from './models/ollama-chat.model';
     AiService,
     SearchCoursesTool,
     InterestAgent,
+    InterestExtractorProvider,
     {
       provide: 'AI_MODEL',
-      useFactory: (
-        aiModelConfigs: ConfigType<typeof AI_MODEL_CONFIGS>,
-      ) => {
+      inject: [AI_MODEL_CONFIGS.KEY,],
+      useFactory: (aiModelConfigs: ConfigType<typeof AI_MODEL_CONFIGS>,) => {
         const provider = aiModelConfigs.provider?.toLowerCase();
         switch (provider) {
           case 'gemini':
             return new GeminiChatModel(aiModelConfigs);
+          case 'groq':
+            return new GroqChatModel(aiModelConfigs);
           case 'ollama':
           default:
             return new OllamaChatModel(aiModelConfigs);
         }
       },
-      inject: [
-        AI_MODEL_CONFIGS.KEY,
-      ]
     },
-    InterestExtractorProvider,
   ],
   controllers: [AiController],
 })
