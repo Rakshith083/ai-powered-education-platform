@@ -11,7 +11,7 @@ import { College } from '../colleges/college.entity';
 import { Course } from '../courses/courses.entity';
 
 @Entity('college_course_map')
-export class CollegeCourseMapEntity {
+export class CollegeCourseMap {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 

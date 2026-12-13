@@ -5,7 +5,7 @@ import {
     CreateDateColumn,
     UpdateDateColumn,
     DeleteDateColumn,
-    ManyToMany,
+    OneToMany,
 } from 'typeorm';
 import { CourseTagMap } from '../course-tag-map/course-tag-map.entity';
 
@@ -35,6 +35,6 @@ export class CourseTag {
     @DeleteDateColumn({ default: null })
     deleteDate: Date;
 
-    @ManyToMany(() => CourseTagMap, (courseTagMap) => courseTagMap.courseTag)
+    @OneToMany(() => CourseTagMap, (courseTagMap) => courseTagMap.courseTag)
     courseTagMaps: CourseTagMap[];
 }

@@ -21,20 +21,24 @@ export class CustomLogger implements LoggerService {
         logger(chalk.blueBright(this.formatMessage('info', message, context)));
     }
 
-    error(message: string, trace?: string, context?: string) {
-        console.error(chalk.red(this.formatMessage('error', message, context)));
-        if (trace) console.error(trace);
+    error(message: any, trace?: string, context?: string) {
+        const error = message instanceof Error ? message : undefined;
+        const errorMessage = error ? error.toString() : message;
+        const errorTrace = trace ?? error?.stack;
+
+        logger(chalk.redBright(this.formatMessage('error', errorMessage, context)));
+        if (errorTrace) logger(chalk.red(errorTrace));
     }
 
     warn(message: string, context?: string) {
-        console.warn(chalk.yellow(this.formatMessage('warn', message, context)));
+        logger(chalk.yellow(this.formatMessage('warn', message, context)));
     }
 
     debug(message: string, context?: string) {
-        console.debug(chalk.magenta(this.formatMessage('debug', message, context)));
+        logger(chalk.magenta(this.formatMessage('debug', message, context)));
     }
 
     verbose(message: string, context?: string) {
-        console.info(chalk.cyan(this.formatMessage('verbose', message, context)));
+        logger(chalk.cyan(this.formatMessage('verbose', message, context)));
     }
 }

@@ -8,6 +8,7 @@ import {
     OneToMany,
 } from 'typeorm';
 import { CourseTagMap } from '../course-tag-map/course-tag-map.entity';
+import { CollegeCourseMap } from '../course-college-map/course-college-map.entity';
 
 @Entity('courses')
 export class Course {
@@ -47,4 +48,7 @@ export class Course {
 
     @OneToMany(() => CourseTagMap, (courseTagMap) => courseTagMap.course)
     courseTagMaps: CourseTagMap[];
+
+    @OneToMany(() => CollegeCourseMap, (courseCollegeMap) => courseCollegeMap.college)
+    collegeCourseMaps: CollegeCourseMap[]
 }

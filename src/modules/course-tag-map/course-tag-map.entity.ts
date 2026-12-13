@@ -1,4 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column, DeleteDateColumn, ManyToMany } from "typeorm";
+import {
+    Entity,
+    PrimaryGeneratedColumn,
+    Column,
+    DeleteDateColumn,
+    JoinColumn,
+    ManyToOne,
+} from "typeorm";
 import { Course } from "../courses/courses.entity";
 import { CourseTag } from "../course-tags/course-tags.entity";
 
@@ -16,9 +23,11 @@ export class CourseTagMap {
     @DeleteDateColumn({ default: null })
     deleteDate: Date;
 
-    @ManyToMany(() => Course, (course) => course.courseTagMaps)
+    @ManyToOne(() => Course, (course) => course.courseTagMaps)
+    @JoinColumn({ name: 'courseId' })
     course: Course;
 
-    @ManyToMany(() => CourseTag, (courseTag) => courseTag.courseTagMaps)
+    @ManyToOne(() => CourseTag, (courseTag) => courseTag.courseTagMaps)
+    @JoinColumn({ name: 'tagId' })
     courseTag: CourseTag;
 }
