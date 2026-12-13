@@ -13,7 +13,7 @@ export class OllamaChatModel implements AiModel {
         private readonly ai_model_configs: ConfigType<typeof AI_MODEL_CONFIGS>
     ) {
         this.model = new ChatOllama({
-            baseUrl: this.ai_model_configs.api_base_url,
+            baseUrl: this.ai_model_configs.apiBaseUrl,
             model: this.ai_model_configs.model,
         });
     }

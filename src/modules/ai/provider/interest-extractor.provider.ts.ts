@@ -38,8 +38,7 @@ export class InterestExtractorProvider {
         }
 
         try {
-            const response: string = await this.model.invoke(prompt);
-            
+            const response: string = await this.model.invoke(prompt);    
             const result: { relavant_interests: string[] } = JSON.parse(response);
             return result.relavant_interests;
         }
