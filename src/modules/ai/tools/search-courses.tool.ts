@@ -18,54 +18,6 @@ export class SearchCoursesTool {
         @InjectRepository(CourseTag)
         private readonly courseTagRepo: Repository<CourseTag>,
     ) { }
-    // async execute(interests: string[]) {
-    //     const whereIn = interests.flatMap(i => [
-    //         { name: ILike(`%${i}%`) },
-    //         { description: ILike(`%${i}%`) },
-    //     ]);
-    //     const tags: CourseTag[] = await this.courseTagRepo.find({ where: whereIn });
-    //     const coursesMaps: CourseTagMap[] = await this.courseTagMapRepo.find({
-    //         where: { tagId: In(tags.map(tag => tag.id)) },
-    //         relations: {
-    //             course: {
-    //                 courseTagMaps: {
-    //                     courseTag: true
-    //                 }
-    //             },
-    //         }
-    //     });
-
-    //     const courseScores = new Map<
-    //         number,
-    //         {
-    //             course: Course;
-    //             score: number;
-    //         }
-    //     >();
-
-    //     for (const map of coursesMaps) {
-    //         const courseId = map.course.id;
-
-    //         if (!courseScores.has(courseId)) {
-    //             courseScores.set(courseId, {
-    //                 course: map.course,
-    //                 score: 0,
-    //             });
-    //         }
-
-    //         courseScores.get(courseId)!.score++;
-    //     }
-    //     let response: any = [];
-    //     for (let id of courseScores.keys()) {
-    //         let courseItem: any = {};
-    //         courseItem.id = id;
-    //         courseItem.name = courseScores.get(id)?.course.name;
-    //         courseItem.matchedTags = courseScores.get(id)?.course.courseTagMaps.map(map => map.courseTag).map(tags=>tags.name);
-    //         courseItem.score = courseScores.get(id)?.score;
-    //         response.push(courseItem);
-    //     }
-    //     return response
-    // }
 
     async execute(interests: string[],): Promise<CourseRecommendation[]> {
 
@@ -76,13 +28,9 @@ export class SearchCoursesTool {
             ],
         );
 
-        const tags = await this.courseTagRepo.find({
-            where: whereConditions,
-        });
+        const tags = await this.courseTagRepo.find({ where: whereConditions, });
 
-        const matchedTagIds = tags.map(
-            (tag) => tag.id,
-        );
+        const matchedTagIds = tags.map((tag) => tag.id,);
 
         const matchedTagNames = new Map(
             tags.map((tag) => [tag.id, tag.name]),

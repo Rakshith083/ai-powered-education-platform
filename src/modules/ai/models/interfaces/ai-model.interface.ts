@@ -1,3 +1,3 @@
 export interface AiModel {
-    invoke(prompt: string): Promise<{ response: string }>;
+    invoke(prompt: string): Promise<string>;
 }
