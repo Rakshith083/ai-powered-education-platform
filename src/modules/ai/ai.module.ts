@@ -11,6 +11,7 @@ import { CourseTag } from '../course-tags/course-tags.entity';
 import { Course } from '../courses/courses.entity';
 import { InterestAgent } from './agents/interest.agent';
 import { InterestExtractorProvider } from './provider/interest-extractor.provider.ts';
+import { OllamaChatModel } from './models/ollama-chat.model';
 
 @Module({
   imports: [
@@ -30,7 +31,8 @@ import { InterestExtractorProvider } from './provider/interest-extractor.provide
       provide: 'AI_MODEL',
       useExisting: GeminiChatModel,
     },
-    InterestExtractorProvider
+    InterestExtractorProvider,
+    OllamaChatModel
   ],
   controllers: [AiController],
 })

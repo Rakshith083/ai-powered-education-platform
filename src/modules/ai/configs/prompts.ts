@@ -7,4 +7,5 @@ export default {
     - Do not add markdown.
     - Do not use \`\`\`json.
     - Do not add text before or after JSON.`,
+    RECOMMENDATIONS:`Student interests: {{interests}}. Recommendations: {{recommendations}}. Generate a short recommendation.`
 }
