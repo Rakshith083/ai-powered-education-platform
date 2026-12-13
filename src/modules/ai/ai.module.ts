@@ -10,6 +10,7 @@ import { CourseTagMap } from '../course-tag-map/course-tag-map.entity';
 import { CourseTag } from '../course-tags/course-tags.entity';
 import { Course } from '../courses/courses.entity';
 import { InterestAgent } from './agents/interest.agent';
+import { InterestExtractorProvider } from './provider/interest-extractor.provider.ts';
 
 @Module({
   imports: [
@@ -28,7 +29,8 @@ import { InterestAgent } from './agents/interest.agent';
     {
       provide: 'AI_MODEL',
       useExisting: GeminiChatModel,
-    }
+    },
+    InterestExtractorProvider
   ],
   controllers: [AiController],
 })

@@ -19,9 +19,9 @@ export class GeminiChatModel implements AiModel {
         });
     }
 
-    async invoke(prompt: string): Promise<{ response: string }> {
+    async invoke(prompt: string): Promise<string > {
         const response = await this.model.invoke(prompt);
 
-        return { response: response.content.toString() };
+        return response.content.toString();
     }
 }

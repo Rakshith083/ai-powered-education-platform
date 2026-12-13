@@ -16,11 +16,4 @@ export class AiController {
         return this.aiService.chat(dto.prompt);
     }
 
-    @Post('recommend')
-    recommend() {
-        return this.aiService.recommend([
-            'Artificial Intelligence',
-            'Machine Learning',
-        ]);
-    }
 }
