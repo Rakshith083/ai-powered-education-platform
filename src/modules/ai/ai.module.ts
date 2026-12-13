@@ -14,6 +14,7 @@ import { InterestAgent } from './agents/interest.agent';
 import { InterestExtractorProvider } from './provider/interest-extractor.provider.ts';
 import { OllamaChatModel } from './models/ollama-chat.model';
 import { GroqChatModel } from './models/groq-chat.model';
+import { CoursesModule } from '../courses/courses.module';
 
 @Module({
   imports: [
@@ -22,7 +23,8 @@ import { GroqChatModel } from './models/groq-chat.model';
       Course,
       CourseTag,
       CourseTagMap,
-    ])
+    ]),
+    CoursesModule
   ],
   providers: [
     AiService,

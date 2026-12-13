@@ -4,6 +4,9 @@ import { InterestAgent } from "./agents/interest.agent";
 import { InterestExtractorProvider } from "./provider/interest-extractor.provider.ts";
 import prompts from "./configs/prompts";
 import { CourseRecommendation } from "./tools/interfaces/course-recommendation.interface";
+import { CoursesService } from "../courses/courses.service";
+import { tool } from "langchain";
+import { z } from "zod";
 
 @Injectable()
 export class AiService {
@@ -13,6 +16,7 @@ export class AiService {
 
         private readonly interestAgent: InterestAgent,
         private readonly interestExtractor: InterestExtractorProvider,
+        private readonly coursesService:CoursesService
     ) { }
 
     async chat(user_prompt: string) {
@@ -29,5 +33,14 @@ export class AiService {
         return { recommendations, summary };
 
     }
+
+    // private getSearchCoursesTool(){
+    //     return tool(
+    //         async ({interests})=>{
+    //            const courses = this.coursesService.findCoursesByTags(interests);
+    //            return JSON.stringify(courses)
+    //         }
+    //     )
+    // }
 
 }
