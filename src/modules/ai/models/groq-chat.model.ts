@@ -12,7 +12,7 @@ export class GroqChatModel implements AiModel {
     ) {
         this.model = new ChatGroq({
             model: this.aiconfigs.model || "qwen/qwen3-32b",
-            temperature: 0.6,
+            temperature: 0,
             maxTokens: 2048,
             topP: 0.95,
             streaming: true,

@@ -3,6 +3,7 @@ import type { AiModel } from "./models/interfaces/ai-model.interface";
 import { InterestAgent } from "./agents/interest.agent";
 import { InterestExtractorProvider } from "./provider/interest-extractor.provider.ts";
 import prompts from "./configs/prompts";
+import { CourseRecommendation } from "./tools/interfaces/course-recommendation.interface";
 
 @Injectable()
 export class AiService {
@@ -16,17 +17,17 @@ export class AiService {
 
     async chat(user_prompt: string) {
         const interests = await this.interestExtractor.extract(user_prompt);
-        if (interests.length) {
-            const recommendations = await this.interestAgent.execute(interests);
-            const prompt = prompts.RECOMMENDATIONS
-                .replace(`{{interests}}`, interests.join(', '))
-                .replace(`{{recommendations}}`, JSON.stringify(recommendations));
-            const summary = await this.model.invoke(prompt);
-            return { recommendations, summary };
+
+        const recommendations: CourseRecommendation[] = await this.interestAgent.execute(interests);
+        if (recommendations.length === 0) {
+            return { recommendations: "", summary: "" };
         }
-        else {
-            return { recommendations: null, summary: "" };
-        }
+        const prompt = prompts.RECOMMENDATIONS
+            .replace(`{{interests}}`, interests.join(', '))
+            .replace(`{{recommendations}}`, JSON.stringify(recommendations));
+        const summary = await this.model.invoke(prompt);
+        return { recommendations, summary };
+
     }
 
 }
