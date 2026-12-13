@@ -3,6 +3,7 @@ import { AiService } from './ai.service';
 import { AiController } from './ai.controller';
 import { GeminiChatModel } from './models/gemini-chat.model';
 import { ConfigModule } from '@nestjs/config';
+import type { ConfigType } from '@nestjs/config';
 import { AI_MODEL_CONFIGS } from './configs/ai-model.config';
 import { SearchCoursesTool } from './tools/search-courses.tool';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -25,14 +26,26 @@ import { OllamaChatModel } from './models/ollama-chat.model';
   providers: [
     AiService,
     SearchCoursesTool,
-    GeminiChatModel,
     InterestAgent,
     {
       provide: 'AI_MODEL',
-      useExisting: GeminiChatModel,
+      useFactory: (
+        aiModelConfigs: ConfigType<typeof AI_MODEL_CONFIGS>,
+      ) => {
+        const provider = aiModelConfigs.provider?.toLowerCase();
+        switch (provider) {
+          case 'gemini':
+            return new GeminiChatModel(aiModelConfigs);
+          case 'ollama':
+          default:
+            return new OllamaChatModel(aiModelConfigs);
+        }
+      },
+      inject: [
+        AI_MODEL_CONFIGS.KEY,
+      ]
     },
     InterestExtractorProvider,
-    OllamaChatModel
   ],
   controllers: [AiController],
 })
