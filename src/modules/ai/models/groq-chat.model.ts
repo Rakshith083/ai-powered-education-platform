@@ -26,4 +26,8 @@ export class GroqChatModel implements AiModel {
         return response.content.toString();
     }
 
+    getModel() {
+        return this.model;
+    }
+
 }

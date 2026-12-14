@@ -17,7 +17,7 @@ export class CustomLogger implements LoggerService {
         return `${timestamp} | ${hostname} | ${level.toUpperCase()} ${ctx} : ${message}`;
     }
 
-    log(message: string, context?: string) {
+    log(message: any, context?: string) {
         logger(chalk.blueBright(this.formatMessage('info', message, context)));
     }
 

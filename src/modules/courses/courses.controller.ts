@@ -8,7 +8,8 @@ export class CoursesController {
     ) { }
 
     @Get()
-    async getCourseByTags(@Query('tag') tag: string) {
-        return this.courseService.findCoursesByTags(tag)
+    async getCourseByTags(@Query('tags') tags: string) {
+        let finalTags: string[] = tags.split(',')
+        return this.courseService.findCoursesByTags(finalTags);
     }
 }

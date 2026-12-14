@@ -7,7 +7,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { CustomLogger } from 'src/common/logger/custom-logger/custom-logger';
 
 @Injectable()
-export class InterestExtractorProvider {
+export class TagExtractorProvider {
 
     constructor(
         @Inject('AI_MODEL')
@@ -15,9 +15,9 @@ export class InterestExtractorProvider {
         @InjectRepository(CourseTag)
         private readonly courseTagRepo: Repository<CourseTag>
     ) { }
-    private readonly logger = new CustomLogger(InterestExtractorProvider.name)
+    private readonly logger = new CustomLogger(TagExtractorProvider.name)
 
-    async extract(userprompt: string): Promise<string[]> {
+    async extract(interests: string[]): Promise<string[]> {
         let allTags: CourseTag[] = [];
         try {
             allTags = await this.courseTagRepo.find({ select: { name: true } });
@@ -29,7 +29,7 @@ export class InterestExtractorProvider {
         let prompt: string = ``;
         try {
             prompt = prompts.INTEREST_EXTRACTOR
-                .replace(`{{user_prompt}}`, userprompt)
+                .replace(`{{interests}}`, JSON.stringify(interests))
                 .replace(`{{course_tags}}`, JSON.stringify(allTags.map(item => item.name)));
         }
         catch (e: any) {
