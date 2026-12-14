@@ -8,5 +8,6 @@ import { CollegesService } from './colleges.service';
     imports: [TypeOrmModule.forFeature([College])],
     controllers: [CollegesController],
     providers: [CollegesService],
+    exports: [CollegesService]
 })
 export class CollegesModule { }

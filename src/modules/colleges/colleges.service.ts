@@ -22,7 +22,6 @@ export class CollegesService {
 
     public async findCollegesByCourseNames(courseNames: string[]) {
         const normalizedCourseNames = courseNames.map(name => name.toLowerCase());
-
         return await this.collegeRepo
             .createQueryBuilder('college')
             .leftJoinAndSelect('college.courseMap', 'courseMap')
