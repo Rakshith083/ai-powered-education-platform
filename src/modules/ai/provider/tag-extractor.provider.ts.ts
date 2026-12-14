@@ -17,7 +17,7 @@ export class TagExtractorProvider {
     ) { }
     private readonly logger = new CustomLogger(TagExtractorProvider.name)
 
-    async extract(interests: string[]): Promise<string[]> {
+    async extract(message:string): Promise<string[]> {
         let allTags: CourseTag[] = [];
         try {
             allTags = await this.courseTagRepo.find({ select: { name: true } });
@@ -29,7 +29,7 @@ export class TagExtractorProvider {
         let prompt: string = ``;
         try {
             prompt = prompts.INTEREST_EXTRACTOR
-                .replace(`{{interests}}`, JSON.stringify(interests))
+                .replace(`{{user_prompt}}`, JSON.stringify(message))
                 .replace(`{{course_tags}}`, JSON.stringify(allTags.map(item => item.name)));
         }
         catch (e: any) {

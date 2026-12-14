@@ -1,6 +1,6 @@
 export default {
-    INTEREST_EXTRACTOR: `Available tags in our platform: {{course_tags}}, Student Interests: {{interests}}. 
-    Select the most relevant tags from the available list only.  
+    INTEREST_EXTRACTOR: `Available interests in our platform: {{course_tags}}, Student Query: {{user_prompt}}. 
+    Select the most relevant interests from the available list only.  
     Response schema:{"relavant_interests":["Interest1","Interest2"]}
     Rules:
     - Do not explain.

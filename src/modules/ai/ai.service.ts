@@ -42,12 +42,12 @@ export class AiService {
             ]
         });
 
-        // const extracted_tags = await this.tagExtractor.extract(message);
+        const extracted_tags = await this.tagExtractor.extract(message);
         const result = await agent.invoke({
             messages: [
                 {
                     role: 'user',
-                    content: message,
+                    content: `Find courses for these tags:${JSON.stringify(extracted_tags)}`,
                 },
             ],
         });
@@ -58,15 +58,15 @@ export class AiService {
 
     private getSearchCoursesTool() {
         return tool(
-            async ({ interests }) => {
-                const extracted_tags = await this.tagExtractor.extract(interests);
-                return this.coursesService.findCoursesByTags(extracted_tags);
+            async ({ tags }) => {
+                // const extracted_tags = await this.tagExtractor.extract(message);
+                return this.coursesService.findCoursesByTags(tags);
             },
             {
                 name: "search_courses",
-                description:"Find the courses based on the student interests.",
+                description:"Search courses using course tags. The tags must contain valid course tag names.",
                 schema: z.object({
-                    interests: z.array(z.string())
+                    tags: z.array(z.string())
                 })
             });
     }
