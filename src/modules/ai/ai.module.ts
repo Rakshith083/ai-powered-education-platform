@@ -17,6 +17,13 @@ import { GroqChatModel } from './models/groq-chat.model';
 import { CoursesModule } from '../courses/courses.module';
 import { CourseRecommendationAgent } from './agents/course-recommendation.agent';
 import { PromptsClass } from './prompts/prompts';
+import { SearchCoursesNode } from './nodes/search-courses.node';
+import { SearchCollegesNode } from './nodes/search-colleges.node';
+import { ExtractTagsNode } from './nodes/extract-tags.node';
+import { CollegesModule } from '../colleges/colleges.module';
+import { RecommendationGraph } from './graph/recommendation.graph';
+import { GenerateResponseNode } from './nodes/generate-response.node';
+import { IntentClassifierNode } from './nodes/intent-classifier.node';
 
 @Module({
   imports: [
@@ -26,10 +33,17 @@ import { PromptsClass } from './prompts/prompts';
       CourseTag,
       CourseTagMap,
     ]),
-    CoursesModule
+    CoursesModule,
+    CollegesModule
   ],
   providers: [
     AiService,
+    SearchCoursesNode,
+    SearchCollegesNode,
+    ExtractTagsNode,
+    RecommendationGraph,
+    GenerateResponseNode,
+    IntentClassifierNode,
     PromptsClass,
     SearchCoursesTool,
     InterestAgent,

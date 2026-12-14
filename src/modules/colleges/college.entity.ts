@@ -1,4 +1,5 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn } from "typeorm";
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, OneToMany } from "typeorm";
+import { CollegeCourseMap } from "../course-college-map/course-college-map.entity";
 
 @Entity('colleges')
 export class College {
@@ -25,4 +26,7 @@ export class College {
 
     @DeleteDateColumn({ default: null })
     deleteDate: Date;
+
+    @OneToMany(() => CollegeCourseMap, (courseMap) => courseMap.college)
+    courseMap: CollegeCourseMap[];
 }
