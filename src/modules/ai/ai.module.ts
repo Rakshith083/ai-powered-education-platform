@@ -15,6 +15,8 @@ import { TagExtractorProvider } from './provider/tag-extractor.provider.ts';
 import { OllamaChatModel } from './models/ollama-chat.model';
 import { GroqChatModel } from './models/groq-chat.model';
 import { CoursesModule } from '../courses/courses.module';
+import { CourseRecommendationAgent } from './agents/course-recommendation.agent';
+import { PromptsClass } from './prompts/prompts';
 
 @Module({
   imports: [
@@ -28,9 +30,11 @@ import { CoursesModule } from '../courses/courses.module';
   ],
   providers: [
     AiService,
+    PromptsClass,
     SearchCoursesTool,
     InterestAgent,
     TagExtractorProvider,
+    CourseRecommendationAgent,
     {
       provide: 'AI_MODEL',
       inject: [AI_MODEL_CONFIGS.KEY,],

@@ -5,6 +5,9 @@ import { CourseTag } from "src/modules/course-tags/course-tags.entity";
 import { Course } from "src/modules/courses/courses.entity";
 import { ILike, In, Repository } from "typeorm";
 import { CourseRecommendation } from "./interfaces/course-recommendation.interface";
+import { tool } from "@langchain/core/tools";
+import { z } from "zod";
+import { CoursesService } from "src/modules/courses/courses.service";
 
 @Injectable()
 export class SearchCoursesTool {
@@ -17,6 +20,8 @@ export class SearchCoursesTool {
 
         @InjectRepository(CourseTag)
         private readonly courseTagRepo: Repository<CourseTag>,
+
+        private readonly coursesService: CoursesService
     ) { }
 
     async execute(interests: string[],): Promise<CourseRecommendation[]> {
@@ -84,6 +89,40 @@ export class SearchCoursesTool {
 
         return [...courseResults.values()]
             .sort((a, b) => b.score - a.score,);
+    }
+
+    public searchCourseByInterestTool() {
+        return tool(
+            async ({ tags, interests }) => {
+                // const extracted_tags = await this.tagExtractor.extract(message);
+                const courses = await this.coursesService.findCoursesByTags(tags);
+                return courses.map(c => ({ id: c.id, name: c.name, desciption: c.description, "duration":c.duration }));
+            },
+            {
+                name: "search_courses",
+                // description: "Search courses using course tags. The tags must contain valid course tag names.",
+                description: "Search for courses that match the supplied course tags, which are derived from the student's interests. Use this tool when you need to retrieve relevant courses.",
+                schema: z.object({
+                    interests: z.array(z.string()),
+                    tags: z.array(z.string()),
+                })
+            }
+        )
+    }
+
+    public fetchAllCoursesTool() {
+        return tool(
+            async () => {
+                // const extracted_tags = await this.tagExtractor.extract(message);
+                // const courses =
+                return await this.coursesService.fetchAllCourses();
+            },
+            {
+                name: "fetch_courses",
+                // description: "Search courses using course tags. The tags must contain valid course tag names.",
+                description: "Get all courses"
+            }
+        )
     }
 
 }
