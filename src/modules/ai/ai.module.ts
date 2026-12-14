@@ -11,9 +11,10 @@ import { CourseTagMap } from '../course-tag-map/course-tag-map.entity';
 import { CourseTag } from '../course-tags/course-tags.entity';
 import { Course } from '../courses/courses.entity';
 import { InterestAgent } from './agents/interest.agent';
-import { InterestExtractorProvider } from './provider/interest-extractor.provider.ts';
+import { TagExtractorProvider } from './provider/tag-extractor.provider.ts';
 import { OllamaChatModel } from './models/ollama-chat.model';
 import { GroqChatModel } from './models/groq-chat.model';
+import { CoursesModule } from '../courses/courses.module';
 
 @Module({
   imports: [
@@ -22,13 +23,14 @@ import { GroqChatModel } from './models/groq-chat.model';
       Course,
       CourseTag,
       CourseTagMap,
-    ])
+    ]),
+    CoursesModule
   ],
   providers: [
     AiService,
     SearchCoursesTool,
     InterestAgent,
-    InterestExtractorProvider,
+    TagExtractorProvider,
     {
       provide: 'AI_MODEL',
       inject: [AI_MODEL_CONFIGS.KEY,],
