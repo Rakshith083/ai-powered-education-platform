@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Course } from './courses.entity';
 import { Repository } from 'typeorm';
@@ -9,18 +9,19 @@ export class CoursesService {
     constructor(
         @InjectRepository(Course)
         private readonly courseRepo: Repository<Course>,
-
     ) {
 
     }
 
-    private readonly logger=new CustomLogger(CoursesService.name)
+    private readonly logger = new CustomLogger(CoursesService.name)
 
     public async findCoursesByTags(tags: string[]): Promise<Course[]> {
+        this.logger.log(`fetching courses by tags`);
         if (tags.length === 0) {
-            return [];
+            this.logger.log(`No tags found`)
+            throw new NotFoundException('No Tags found');
         }
-        const tagsArr:string[] = tags.map(
+        const tagsArr: string[] = tags.map(
             item => `%${item.toLowerCase()}%`,
         );
 
@@ -36,5 +37,12 @@ export class CoursesService {
             .getMany()
 
         return courses;
+    }
+
+    public async fetchAllCourses(): Promise<{ courses: Course[], totalCourseCount: number }> {
+        this.logger.log(`listing all courses`);
+        const [courses, count] = await this.courseRepo.findAndCount({ select: { name: true, description: true, "level": true } });
+        return { courses, totalCourseCount: count }
+
     }
 }
