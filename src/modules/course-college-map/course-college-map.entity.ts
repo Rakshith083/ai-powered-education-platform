@@ -15,7 +15,7 @@ export class CollegeCourseMap {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
-    @ManyToOne(() => College, { nullable: false })
+    @ManyToOne(() => College,(college)=>college.collegeCourseMap ,{ nullable: false })
     @JoinColumn({ name: 'collegeId' })
     college: College;
 
