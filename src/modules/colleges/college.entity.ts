@@ -27,6 +27,6 @@ export class College {
     @DeleteDateColumn({ default: null })
     deleteDate: Date;
 
-    @OneToMany(() => CollegeCourseMap, (collegeCourseMap) => collegeCourseMap.college)
-    collegeCourseMap: CollegeCourseMap[];
+    @OneToMany(() => CollegeCourseMap, (courseMap) => courseMap.college)
+    courseMap: CollegeCourseMap[];
 }

@@ -13,14 +13,26 @@ export class CollegesService {
     public async findCollegesByCourseIds(courseIds: number[]): Promise<College[]> {
         const colleges = await this.collegeRepo
             .createQueryBuilder('college')
-            .leftJoinAndSelect('collegeCourseMap.college', 'collegeCourseMap')
-            .leftJoinAndSelect('collegeCourseMap.course', 'course')
-            .where(`course.id IN (:courseIds)`, { courseIds })
+            .leftJoinAndSelect('college.courseMap', 'courseMap')
+            .leftJoinAndSelect('courseMap.course', 'course')
+            .where('course.id IN (:...courseIds)', { courseIds })
             .getMany();
         return colleges;
     };
 
-    public async findCollegesByCourseNames(courseNames: string[]) { }
+    public async findCollegesByCourseNames(courseNames: string[]) {
+        const normalizedCourseNames = courseNames.map(name => name.toLowerCase());
+
+        return await this.collegeRepo
+            .createQueryBuilder('college')
+            .leftJoinAndSelect('college.courseMap', 'courseMap')
+            .leftJoinAndSelect('courseMap.course', 'course')
+            .where('LOWER(course.name) IN (:...courseNames)', {
+                courseNames: normalizedCourseNames,
+            })
+            .getMany();
+    }
+
     public async findAll() {
         return await this.collegeRepo.find();
     }
