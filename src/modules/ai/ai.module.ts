@@ -19,10 +19,11 @@ import { CourseRecommendationAgent } from './agents/course-recommendation.agent'
 import { PromptsClass } from './prompts/prompts';
 import { SearchCoursesNode } from './nodes/search-courses.node';
 import { SearchCollegesNode } from './nodes/search-colleges.node';
-import { ExtracttagsNode } from './nodes/extract-tags.node';
+import { ExtractTagsNode } from './nodes/extract-tags.node';
 import { CollegesModule } from '../colleges/colleges.module';
 import { RecommendationGraph } from './graph/recommendation.graph';
 import { GenerateResponseNode } from './nodes/generate-response.node';
+import { IntentClassifierNode } from './nodes/intent-classifier.node';
 
 @Module({
   imports: [
@@ -39,9 +40,10 @@ import { GenerateResponseNode } from './nodes/generate-response.node';
     AiService,
     SearchCoursesNode,
     SearchCollegesNode,
-    ExtracttagsNode,
+    ExtractTagsNode,
     RecommendationGraph,
     GenerateResponseNode,
+    IntentClassifierNode,
     PromptsClass,
     SearchCoursesTool,
     InterestAgent,

@@ -15,7 +15,13 @@ export class AiService {
 
     async chat(message: string) {
 
-        //Direct model.invoke
+        /*
+         * Reference implementation: direct model invocation.
+         *
+         * This flow extracts interests, retrieves matching course recommendations,
+         * builds a prompt with those recommendations, and asks the model to
+         * generate a summary. It is kept here as a simple non-agent alternative.
+         */
         /*
         const interests = await this.tagExtractor.extract(user_prompt);
 
@@ -30,7 +36,13 @@ export class AiService {
         return { recommendations, summary };
         */
 
-        //Invocation through model
+        /*
+         * Reference implementation: invocation through a LangChain agent.
+         *
+         * This flow extracts course tags, sends them with the original user message
+         * to the course recommendation agent, and returns the agent's final message.
+         * The agent can use its configured tools to retrieve course information.
+         */
         /*
         const extractedTags = await this.tagExtractor.extract(message);
         const result = await this.courseRecommendationAgent.invoke({
@@ -45,8 +57,10 @@ export class AiService {
         return finalMessage.content.toString();
         */
 
-        //Invocation through LANGRAPH
+        // Active implementation: invoke the recommendation graph.
+        // The graph coordinates intent classification, tag extraction, course/college
+        // searches, and final response generation.
         const result = await this.recommendationGraph.execute(message)
-        return result.response;
+        return result;
     }
 }

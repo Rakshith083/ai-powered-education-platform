@@ -11,6 +11,10 @@ export class CollegesService {
     ) { }
 
     public async findCollegesByCourseIds(courseIds: number[]): Promise<College[]> {
+        if (courseIds.length === 0) {
+            return await this.collegeRepo.find();
+        }
+
         const colleges = await this.collegeRepo
             .createQueryBuilder('college')
             .leftJoinAndSelect('college.courseMap', 'courseMap')
