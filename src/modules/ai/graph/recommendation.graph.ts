@@ -32,59 +32,17 @@ export class RecommendationGraph {
         });
 
         const graph = new StateGraph(stateAnnotation)
-            .addNode("classify_intent", (state: RecommendationState) => this.intentClassifier.execute(state))
+            // .addNode("classify_intent", (state: RecommendationState) => this.intentClassifier.execute(state))
             .addNode("extract_tags", async (state: RecommendationState) => this.extractTagsNode.execute(state),)
             .addNode("search_courses", async (state: RecommendationState) => this.searchCoursesNode.execute(state),)
             .addNode("search_colleges", async (state: RecommendationState) => this.searchCollegesNode.execute(state),)
             .addNode("generate_response", async (state: RecommendationState) => this.generateResponseNode.execute(state),)
 
-        graph.addEdge(START, "classify_intent");
-
-        graph.addConditionalEdges(
-            "classify_intent",
-            (state: RecommendationState) => this.routeByIntent(state),
-            {
-                // Map the return value of routeByIntent -> target node name
-                [Intent.RECOMMEND_COURSES]: "extract_tags",
-                [Intent.RECOMMEND_COLLEGES]: "extract_tags",
-                [Intent.LIST_COURSES]: "search_courses",
-                [Intent.LIST_COLLEGES]: "search_colleges",
-                // [Intent.COURSE_DETAILS]: "course_details",
-            }
-        );
-
-        // 4. Add a second branch after extract_tags (since both recommendation intents use tags)
-        graph.addConditionalEdges(
-            "extract_tags",
-            (state: RecommendationState) => state.intent,
-            {
-                [Intent.RECOMMEND_COURSES]: "search_courses",
-                [Intent.RECOMMEND_COLLEGES]: "search_colleges",
-            }
-        );
-        // After search_courses: skip summary if user just asked to list courses
-        graph.addConditionalEdges(
-            "search_courses",
-            (state: RecommendationState) =>
-                state.intent === Intent.LIST_COURSES ? END : "search_colleges",
-            {
-                [END]: END,
-                search_colleges: "search_colleges",
-            }
-        );
-
-        // After search_colleges: skip summary if user just asked to list colleges
-        graph.addConditionalEdges(
-            "search_colleges",
-            (state: RecommendationState) =>
-                state.intent === Intent.LIST_COLLEGES ? END : "generate_response",
-            {
-                [END]: END,
-                generate_response: "generate_response",
-            }
-        );
-
-        graph.addEdge("generate_response", END);
+       graph.addEdge(START, "extract_tags");
+       graph.addEdge("extract_tags", "search_courses");
+       graph.addEdge("search_courses", "search_colleges");
+       graph.addEdge("search_colleges", "generate_response");
+       graph.addEdge("generate_response", END);
 
         this.app = graph.compile();
     }

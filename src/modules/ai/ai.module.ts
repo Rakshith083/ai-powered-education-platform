@@ -24,6 +24,7 @@ import { CollegesModule } from '../colleges/colleges.module';
 import { RecommendationGraph } from './graph/recommendation.graph';
 import { GenerateResponseNode } from './nodes/generate-response.node';
 import { IntentClassifierNode } from './nodes/intent-classifier.node';
+import { UniversalChatModel } from './models/universal-chat.model';
 
 @Module({
   imports: [
@@ -49,22 +50,29 @@ import { IntentClassifierNode } from './nodes/intent-classifier.node';
     InterestAgent,
     TagExtractorProvider,
     CourseRecommendationAgent,
+    // {
+    //   provide: 'AI_MODEL',
+    //   inject: [AI_MODEL_CONFIGS.KEY,],
+    //   useFactory: (aiModelConfigs: ConfigType<typeof AI_MODEL_CONFIGS>,) => {
+    //     const provider = aiModelConfigs.provider?.toLowerCase();
+    //     switch (provider) {
+    //       case 'gemini':
+    //         return new GeminiChatModel(aiModelConfigs);
+    //       case 'groq':
+    //         return new GroqChatModel(aiModelConfigs);
+    //       case 'ollama':
+    //       default:
+    //         return new OllamaChatModel(aiModelConfigs);
+    //     }
+    //   },
+    // },
     {
       provide: 'AI_MODEL',
-      inject: [AI_MODEL_CONFIGS.KEY,],
-      useFactory: (aiModelConfigs: ConfigType<typeof AI_MODEL_CONFIGS>,) => {
-        const provider = aiModelConfigs.provider?.toLowerCase();
-        switch (provider) {
-          case 'gemini':
-            return new GeminiChatModel(aiModelConfigs);
-          case 'groq':
-            return new GroqChatModel(aiModelConfigs);
-          case 'ollama':
-          default:
-            return new OllamaChatModel(aiModelConfigs);
-        }
-      },
-    },
+      inject: [AI_MODEL_CONFIGS.KEY],
+      useFactory: async (aiconfigs: ConfigType<typeof AI_MODEL_CONFIGS>,) => {
+        return await UniversalChatModel.create(aiconfigs)
+      }
+    }
   ],
   controllers: [AiController],
 })

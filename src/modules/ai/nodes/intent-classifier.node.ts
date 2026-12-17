@@ -29,7 +29,13 @@ export class IntentClassifierNode {
                 Return only the intent.
                 `;
 
-        const intentResponse = await this.model.invoke(prompt);
+        let intentResponse: string;
+        try { intentResponse = await this.model.invoke(prompt) }
+        catch (e) {
+            this.logger.error(`Error invoking AI model for intent classification: ${e}`)
+            throw new Error(`Error invoking AI model for intent classification: ${e}`);
+        }
+
         const intentMap: Record<string, Intent> = {
             [Intent.LIST_COURSES]: Intent.LIST_COURSES,
             [Intent.LIST_COLLEGES]: Intent.LIST_COLLEGES,
