@@ -56,7 +56,7 @@ import { UniversalChatModel } from './models/universal-chat.model';
     //   useFactory: (aiModelConfigs: ConfigType<typeof AI_MODEL_CONFIGS>,) => {
     //     const provider = aiModelConfigs.provider?.toLowerCase();
     //     switch (provider) {
-    //       case 'gemini':
+    //       case 'google-genai':
     //         return new GeminiChatModel(aiModelConfigs);
     //       case 'groq':
     //         return new GroqChatModel(aiModelConfigs);
