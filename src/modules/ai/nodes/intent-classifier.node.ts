@@ -16,17 +16,17 @@ export class IntentClassifierNode {
     async execute(state: RecommendationState,): Promise<RecommendationState> {
         this.logger.log("Running intent classifier")
         const prompt = `
-                Classify the user request into one of:
+                Deeply analyse the user's query, and classify the intent as any one of the given list.
+                Intent Lists:
+                1.    ${Intent.RECOMMEND_COLLEGES}
+                2.    ${Intent.RECOMMEND_COLLEGES}
+                3.    ${Intent.LIST_COURSES}
+                4.    ${Intent.LIST_COLLEGES}
 
-                LIST_COURSES
-                LIST_COLLEGES
-                RECOMMEND_COURSES
-                RECOMMEND_COLLEGES
-
-                User:
+                User's query:
                 ${state.message}
 
-                Return only the intent.
+                Return only the intent as string.
                 `;
 
         let intentResponse: string;
@@ -43,6 +43,8 @@ export class IntentClassifierNode {
             [Intent.RECOMMEND_COLLEGES]: Intent.RECOMMEND_COLLEGES,
             [Intent.COURSE_DETAILS]: Intent.COURSE_DETAILS,
         };
+
+        console.log(intentResponse)
         const intent = intentMap[intentResponse.trim()];
 
         if (!intent) {
@@ -51,7 +53,6 @@ export class IntentClassifierNode {
         }
         this.logger.log(`Intent found: ${intent}`)
         state.intent = intent;
-
         return state;
     }
 }

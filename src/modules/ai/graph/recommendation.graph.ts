@@ -32,25 +32,42 @@ export class RecommendationGraph {
         });
 
         const graph = new StateGraph(stateAnnotation)
-            // .addNode("classify_intent", (state: RecommendationState) => this.intentClassifier.execute(state))
+            .addNode("classify_intent", (state: RecommendationState) => this.intentClassifier.execute(state))
             .addNode("extract_tags", async (state: RecommendationState) => this.extractTagsNode.execute(state),)
             .addNode("search_courses", async (state: RecommendationState) => this.searchCoursesNode.execute(state),)
             .addNode("search_colleges", async (state: RecommendationState) => this.searchCollegesNode.execute(state),)
             .addNode("generate_response", async (state: RecommendationState) => this.generateResponseNode.execute(state),)
 
-       graph.addEdge(START, "extract_tags");
-       graph.addEdge("extract_tags", "search_courses");
-       graph.addEdge("search_courses", "search_colleges");
-       graph.addEdge("search_colleges", "generate_response");
-       graph.addEdge("generate_response", END);
+        // graph.addEdge(START, "extract_tags");
+        graph.addEdge(START, "classify_intent");
+        graph.addConditionalEdges('classify_intent', (state) => this.routeByIntent(state), {
+            extract_tags: "extract_tags",
+            search_courses: "search_courses",
+            search_colleges: "search_colleges",
+        });
+        graph.addEdge("extract_tags", "search_courses");
+        graph.addEdge("search_courses", "search_colleges");
+        graph.addEdge("search_colleges", "generate_response");
+        graph.addEdge("generate_response", END);
 
         this.app = graph.compile();
     }
 
     // Routing helper method
-    private routeByIntent(state: RecommendationState): Intent {
-        // Fallback to LIST_COURSES if intent is somehow undefined
-        return state.intent ?? Intent.LIST_COURSES;
+    private routeByIntent(state: RecommendationState): string {
+        switch (state.intent) {
+            case Intent.LIST_COURSES:
+                return "search_courses";
+
+            case Intent.LIST_COLLEGES:
+                return "search_colleges";
+
+            case Intent.RECOMMEND_COURSES:
+                return "extract_tags";
+
+            default:
+                return "extract_tags";
+        }
     }
 
     async execute(message: string) {
