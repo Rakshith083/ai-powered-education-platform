@@ -16,18 +16,117 @@ export class IntentClassifierNode {
     async execute(state: RecommendationState,): Promise<RecommendationState> {
         this.logger.log("Running intent classifier")
         const prompt = `
-                Classify the user request into one of:
+            You are an expert intent classification system for an AI-powered
+            education discovery platform.
 
-                LIST_COURSES
-                LIST_COLLEGES
-                RECOMMEND_COURSES
-                RECOMMEND_COLLEGES
+            Your task is to analyze the user's query and classify it into
+            EXACTLY ONE of the following intents.
 
-                User:
-                ${state.message}
+            AVAILABLE INTENTS:
 
-                Return only the intent.
-                `;
+            1. ${Intent.RECOMMEND_COURSES}
+            - User wants course suggestions or recommendations.
+            - User mentions interests, skills, career goals, or preferences.
+            - User asks which courses are suitable for them.
+            - Questions containing "suggest", "recommend", "best",
+                "suitable", or "should I learn" generally belong here.
+            - Examples:
+                "I like AI and ML, suggest good courses"
+                "Which courses are best for someone interested in coding?"
+                "I want to become a data scientist"
+                "Suggest courses related to cybersecurity"
+
+            2. ${Intent.LIST_COURSES}
+            - User wants to browse or retrieve a list of courses.
+            - User is NOT asking for personalized recommendations.
+            - Examples:
+                "List all available courses"
+                "Show me all courses"
+                "What courses are available?"
+                "Display the course catalog"
+
+            3. ${Intent.RECOMMEND_COLLEGES}
+            - User wants college recommendations based on interests,
+                courses, career goals, location, or preferences.
+            - Examples:
+                "Suggest colleges for computer science"
+                "Which colleges are best for AI?"
+                "Recommend engineering colleges in Bangalore"
+
+            4. ${Intent.LIST_COLLEGES}
+            - User wants to browse or retrieve colleges without
+                personalized recommendations.
+            - Examples:
+                "List all colleges"
+                "Show available colleges"
+                "Which colleges are registered?"
+
+            5. ${Intent.COURSE_DETAILS}
+            - User requests information about a specific course.
+            - Examples:
+                "Tell me about the BCA course"
+                "What is the duration of MCA?"
+                "Explain the eligibility for B.Tech"
+
+           CLASSIFICATION RULES:
+
+            1. Classify based on the user's underlying intention,
+            not just keywords such as "list", "show", or "suggest".
+
+            2. COURSE RECOMMENDATION:
+            If the user wants courses based on interests,
+            skills, preferences, or career goals,
+            classify as ${Intent.RECOMMEND_COURSES}.
+
+            3. COLLEGE RECOMMENDATION:
+            If the user wants colleges based on a specific
+            course, subject, specialization, or interest,
+            ALWAYS classify as ${Intent.RECOMMEND_COLLEGES}.
+
+            This rule applies even when the user uses words
+            such as "list", "show", "display", or "find".
+
+            Examples:
+            "List colleges offering AI courses"
+            -> ${Intent.RECOMMEND_COLLEGES}
+
+            "Show colleges providing Machine Learning courses"
+            -> ${Intent.RECOMMEND_COLLEGES}
+
+            "Find colleges offering BCA"
+            -> ${Intent.RECOMMEND_COLLEGES}
+
+            4. LIST COURSES:
+            If the user wants to browse available courses
+            without requesting personalized suggestions,
+            classify as ${Intent.LIST_COURSES}.
+
+            5. LIST COLLEGES:
+            If the user wants to browse colleges without
+            specifying a course, subject, specialization,
+            or interest, classify as ${Intent.LIST_COLLEGES}.
+
+            6. COURSE DETAILS:
+            If the user asks for information about a specific
+            course, classify as ${Intent.COURSE_DETAILS}.
+
+            7. PRIORITY RULE:
+            When a query contains both listing language
+            and recommendation criteria, prioritize
+            recommendation intent.
+
+            8. Return exactly ONE valid intent.
+
+            USER QUERY:
+            ${JSON.stringify(state.message)}
+
+            OUTPUT INSTRUCTIONS:
+            - Return ONLY the exact intent value.
+            - Do not include explanations.
+            - Do not include markdown.
+            - Do not include quotes.
+            - Do not include additional text.
+            `;
 
         let intentResponse: string;
         try { intentResponse = await this.model.invoke(prompt) }
@@ -43,6 +142,7 @@ export class IntentClassifierNode {
             [Intent.RECOMMEND_COLLEGES]: Intent.RECOMMEND_COLLEGES,
             [Intent.COURSE_DETAILS]: Intent.COURSE_DETAILS,
         };
+
         const intent = intentMap[intentResponse.trim()];
 
         if (!intent) {
@@ -51,7 +151,6 @@ export class IntentClassifierNode {
         }
         this.logger.log(`Intent found: ${intent}`)
         state.intent = intent;
-
         return state;
     }
 }
