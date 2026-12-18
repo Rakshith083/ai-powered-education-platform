@@ -25,6 +25,8 @@ import { RecommendationGraph } from './graph/recommendation.graph';
 import { GenerateResponseNode } from './nodes/generate-response.node';
 import { IntentClassifierNode } from './nodes/intent-classifier.node';
 import { UniversalChatModel } from './models/universal-chat.model';
+import { ListCollegesNode } from './nodes/list-colleges.node';
+import { ListCoursesNode } from './nodes/list-courses.node';
 
 @Module({
   imports: [
@@ -45,6 +47,8 @@ import { UniversalChatModel } from './models/universal-chat.model';
     RecommendationGraph,
     GenerateResponseNode,
     IntentClassifierNode,
+    ListCollegesNode,
+    ListCoursesNode,
     PromptsClass,
     SearchCoursesTool,
     InterestAgent,

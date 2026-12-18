@@ -12,7 +12,7 @@ export class SearchCollegesNode {
     private readonly logger = new CustomLogger(SearchCollegesNode.name)
     async execute(state: RecommendationState): Promise<RecommendationState> {
         this.logger.log("Running search college node")
-        state.colleges = await this.collegeService.findCollegesByCourseIds(state.courses.map(i => i.id))
+        state.colleges = await this.collegeService.findCollegesByCourseNames(state.courses.map(i => i.name))
         return state;
     }
 }

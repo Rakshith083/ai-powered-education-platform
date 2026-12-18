@@ -8,6 +8,8 @@ import { SearchCoursesNode } from "../nodes/search-courses.node";
 import { ExtractTagsNode } from "../nodes/extract-tags.node";
 import { IntentClassifierNode } from "../nodes/intent-classifier.node";
 import { Intent } from "./enums/intent.enum";
+import { ListCollegesNode } from "../nodes/list-colleges.node";
+import { ListCoursesNode } from "../nodes/list-courses.node";
 
 @Injectable()
 export class RecommendationGraph {
@@ -19,7 +21,9 @@ export class RecommendationGraph {
         private readonly searchCoursesNode: SearchCoursesNode,
         private readonly searchCollegesNode: SearchCollegesNode,
         private readonly generateResponseNode: GenerateResponseNode,
-        private readonly intentClassifier: IntentClassifierNode
+        private readonly intentClassifier: IntentClassifierNode,
+        private readonly listClassifierNode: ListCollegesNode,
+        private readonly listCoursesNode: ListCoursesNode,
     ) {
 
         const stateAnnotation = Annotation.Root({
@@ -37,17 +41,22 @@ export class RecommendationGraph {
             .addNode("search_courses", async (state: RecommendationState) => this.searchCoursesNode.execute(state),)
             .addNode("search_colleges", async (state: RecommendationState) => this.searchCollegesNode.execute(state),)
             .addNode("generate_response", async (state: RecommendationState) => this.generateResponseNode.execute(state),)
-
+            .addNode('list_colleges', async (state: RecommendationState) => this.listClassifierNode.execute(state),)
+            .addNode('list_courses', async (state: RecommendationState) => this.listCoursesNode.execute(state))
         // graph.addEdge(START, "extract_tags");
         graph.addEdge(START, "classify_intent");
         graph.addConditionalEdges('classify_intent', (state) => this.routeByIntent(state), {
             extract_tags: "extract_tags",
             search_courses: "search_courses",
             search_colleges: "search_colleges",
+            list_colleges: "list_colleges",
+            list_courses: "list_courses",
         });
         graph.addEdge("extract_tags", "search_courses");
         graph.addEdge("search_courses", "search_colleges");
         graph.addEdge("search_colleges", "generate_response");
+        graph.addEdge('list_colleges', 'generate_response');
+        graph.addEdge("list_courses", 'generate_response');
         graph.addEdge("generate_response", END);
 
         this.app = graph.compile();
@@ -57,10 +66,10 @@ export class RecommendationGraph {
     private routeByIntent(state: RecommendationState): string {
         switch (state.intent) {
             case Intent.LIST_COURSES:
-                return "search_courses";
+                return "list_courses";
 
             case Intent.LIST_COLLEGES:
-                return "search_colleges";
+                return "list_colleges";
 
             case Intent.RECOMMEND_COURSES:
                 return "extract_tags";
