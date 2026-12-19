@@ -14,7 +14,7 @@ export class CollegesService {
     private logger = new CustomLogger(CollegesService.name)
 
     public async findCollegesByCourseIds(courseIds: number[]): Promise<College[]> {
-        this.logger.log(`searching colleges by ID: ${courseIds.length} courses`);
+        this.logger.log(`searching colleges by courseIds: ${JSON.stringify(courseIds)}`);
         if (courseIds.length === 0) {
             return await this.collegeRepo.find();
         }

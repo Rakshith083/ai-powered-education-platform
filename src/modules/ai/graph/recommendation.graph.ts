@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
+import { Annotation, END, MemorySaver, messagesStateReducer, START, StateGraph } from "@langchain/langgraph";
 
 import { RecommendationState } from "./interfaces/recommendation-state.interface";
 import { GenerateResponseNode } from "../nodes/generate-response.node";
@@ -12,11 +12,13 @@ import { ListCollegesNode } from "../nodes/list-colleges.node";
 import { ListCoursesNode } from "../nodes/list-courses.node";
 import { RecommendationAgentNode } from "../nodes/recommendation-agent.node";
 import { RecommendationOutput } from "../schemas/recommendation-output.schema";
+import { BaseMessage, HumanMessage } from "langchain";
 
 @Injectable()
 export class RecommendationGraph {
 
     private readonly app;
+    private readonly checkPointer = new MemorySaver()
 
     constructor(
         private readonly extractTagsNode: ExtractTagsNode,
@@ -37,6 +39,10 @@ export class RecommendationGraph {
             response: Annotation<string>(),
             intent: Annotation<Intent>(),
             ai_recommendations: Annotation<RecommendationOutput | undefined>(),
+            messages: Annotation<BaseMessage[]>({
+                reducer: messagesStateReducer,
+                default: () => []
+            })
         });
 
         const graph = new StateGraph(stateAnnotation)
@@ -68,7 +74,9 @@ export class RecommendationGraph {
         graph.addEdge("list_courses", 'generate_response');
         graph.addEdge("generate_response", END);
 
-        this.app = graph.compile();
+        this.app = graph.compile({
+            checkpointer: this.checkPointer
+        });
     }
 
     // Routing helper method
@@ -89,15 +97,24 @@ export class RecommendationGraph {
         }
     }
 
-    async execute(message: string) {
+    async execute(message: string, thread_id: string) {
+        const configs = {
+            configurable: {
+                thread_id: thread_id,
+            },
+        }
+        // const state = await this.app.getState(configs);
 
-        return this.app.invoke({
-            message,
-            tags: [],
-            courses: [],
-            colleges: [],
-            response: "",
-            intent: Intent.LIST_COURSES,
-        });
+        // console.log(state.values);
+
+        return this.app.invoke(
+            {
+                message,
+                messages: [
+                    new HumanMessage(message)
+                ]
+            },
+            configs
+        );
     }
 }

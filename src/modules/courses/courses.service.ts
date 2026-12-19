@@ -19,7 +19,8 @@ export class CoursesService {
         this.logger.log(`fetching courses for :${JSON.stringify(tags)} tags`);
         if (tags.length === 0) {
             this.logger.log(`No tags found`)
-            throw new NotFoundException('No Tags found');
+            // throw new NotFoundException('No Tags found');
+            return [];
         }
         const tagsArr: string[] = tags.map(
             item => `%${item.toLowerCase()}%`,

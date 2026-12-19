@@ -13,7 +13,7 @@ export class AiService {
         private readonly recommendationGraph: RecommendationGraph
     ) { }
 
-    async chat(message: string) {
+    async chat(message: string, thread_id: string) {
 
         /*
          * Reference implementation: direct model invocation.
@@ -60,7 +60,7 @@ export class AiService {
         // Active implementation: invoke the recommendation graph.
         // The graph coordinates intent classification, tag extraction, course/college
         // searches, and final response generation.
-        const result = await this.recommendationGraph.execute(message)
+        const result = await this.recommendationGraph.execute(message, thread_id)
         return result;
     }
 }
