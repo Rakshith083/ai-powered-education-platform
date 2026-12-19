@@ -27,6 +27,9 @@ import { IntentClassifierNode } from './nodes/intent-classifier.node';
 import { UniversalChatModel } from './models/universal-chat.model';
 import { ListCollegesNode } from './nodes/list-colleges.node';
 import { ListCoursesNode } from './nodes/list-courses.node';
+import { SearchCollegesTool } from './tools/search-colleges.tool';
+import { RecommendationAgent } from './agents/recommendation.agent';
+import { RecommendationAgentNode } from './nodes/recommendation-agent.node';
 
 @Module({
   imports: [
@@ -49,10 +52,13 @@ import { ListCoursesNode } from './nodes/list-courses.node';
     IntentClassifierNode,
     ListCollegesNode,
     ListCoursesNode,
+    RecommendationAgentNode,
     PromptsClass,
     SearchCoursesTool,
+    SearchCollegesTool,
     InterestAgent,
     TagExtractorProvider,
+    RecommendationAgent,
     CourseRecommendationAgent,
     // {
     //   provide: 'AI_MODEL',
