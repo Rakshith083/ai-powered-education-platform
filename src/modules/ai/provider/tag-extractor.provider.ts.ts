@@ -1,6 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { AiModel } from '../models/interfaces/ai-model.interface';
-import prompts from '../configs/prompts';
 import { Repository } from 'typeorm';
 import { CourseTag } from 'src/modules/course-tags/course-tags.entity';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -47,15 +46,4 @@ export class TagExtractorProvider {
             throw e
         }
     }
-
-    private extractJson(response: string) {
-        const cleaned = response
-            .replace(/^```json\s*/i, '')
-            .replace(/^```\s*/, '')
-            .replace(/```\s*$/i, '')
-            .trim();
-
-        return JSON.parse(cleaned);
-    }
-
 }

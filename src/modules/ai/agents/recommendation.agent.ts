@@ -5,6 +5,7 @@ import type { AiModel } from "../models/interfaces/ai-model.interface";
 import { Inject, Injectable } from "@nestjs/common";
 import { CustomLogger } from "src/common/logger/custom-logger/custom-logger";
 import { PromptsClass } from "../prompts/prompts";
+import { RecommendationOutputSchema } from "../schemas/recommendation-output.schema";
 
 @Injectable()
 export class RecommendationAgent {
@@ -26,11 +27,12 @@ export class RecommendationAgent {
                     this.searchCollegesTool.searchCollegesByCourseIdsTool()
                 ],
                 systemPrompt: this.prompts.recommendationAgentPrompt(),
+                responseFormat: RecommendationOutputSchema,
             }
         )
     }
 
-    async execute(message: string, tags: string[]): ReturnType<typeof this.agent.invoke> {
+    async execute(message: string, tags: string[]) {
         this.logger.log(`Invoking agent`);
         return this.agent.invoke({
             messages: [

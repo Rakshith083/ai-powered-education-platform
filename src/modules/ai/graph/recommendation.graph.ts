@@ -11,6 +11,7 @@ import { Intent } from "./enums/intent.enum";
 import { ListCollegesNode } from "../nodes/list-colleges.node";
 import { ListCoursesNode } from "../nodes/list-courses.node";
 import { RecommendationAgentNode } from "../nodes/recommendation-agent.node";
+import { RecommendationOutput } from "../schemas/recommendation-output.schema";
 
 @Injectable()
 export class RecommendationGraph {
@@ -35,6 +36,7 @@ export class RecommendationGraph {
             colleges: Annotation<any[]>(),
             response: Annotation<string>(),
             intent: Annotation<Intent>(),
+            ai_recommendations: Annotation<RecommendationOutput | undefined>(),
         });
 
         const graph = new StateGraph(stateAnnotation)
