@@ -131,4 +131,19 @@ export class SearchCoursesTool {
         )
     }
 
+    public getCourseDetailTool() {
+        return tool(
+            async ({ courseId }) => {
+                return await this.coursesService.getCourseById(courseId);
+            },
+            {
+                name: "fetch_course_detail",
+                description: "Get the details for a course by its numeric course ID.",
+                schema: z.object({
+                    courseId: z.number().int().describe("Course ID obtained from course search results")
+                })
+            }
+        )
+    }
+
 }
