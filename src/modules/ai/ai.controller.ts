@@ -1,12 +1,16 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
 import { ChatDto } from './dtos/chat.dto';
 import { AiService } from './ai.service';
+import { IntentEvaluatorService } from './evaluations/intent-evaluator.service';
+import { ToolEvaluatorService } from './evaluations/tool-evaluator.service';
 
 @Controller('ai')
 export class AiController {
 
     constructor(
-        private readonly aiService: AiService
+        private readonly aiService: AiService,
+        private readonly intentEvaluator: IntentEvaluatorService,
+         private readonly toolEvaluator: ToolEvaluatorService,
     ) { }
 
     @Post('chat')
@@ -15,9 +19,14 @@ export class AiController {
         return this.aiService.chat(dto.prompt, dto.thread_id);
     }
 
-    @Get('getSavedState/:thread_id')
-    async getSavedState(@Param('thread_id') thread_id: string) {
-        
+    @Get('evaluate-intents')
+    async evaluateIntents() {
+        return this.intentEvaluator.evaluate();
+    }
+
+     @Get('evaluate-tools')
+    async evaluateTools() {
+        return this.toolEvaluator.evaluate();
     }
 
 }

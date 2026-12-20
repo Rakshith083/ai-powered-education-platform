@@ -3,6 +3,7 @@ import { CourseRecommendationAgent } from "./agents/course-recommendation.agent"
 import { TagExtractorProvider } from "./provider/tag-extractor.provider.ts";
 import { PromptsClass } from "./prompts/prompts";
 import { RecommendationGraph } from "./graph/recommendation.graph";
+import { IntentEvaluatorService } from "./evaluations/intent-evaluator.service";
 
 @Injectable()
 export class AiService {
@@ -10,7 +11,9 @@ export class AiService {
         private readonly tagExtractor: TagExtractorProvider,
         private readonly courseRecommendationAgent: CourseRecommendationAgent,
         private readonly prompts: PromptsClass,
-        private readonly recommendationGraph: RecommendationGraph
+        private readonly recommendationGraph: RecommendationGraph,
+        private readonly intentEvaluatorService:IntentEvaluatorService
+
     ) { }
 
     async chat(message: string, thread_id: string) {

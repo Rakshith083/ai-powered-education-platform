@@ -30,6 +30,8 @@ import { ListCoursesNode } from './nodes/list-courses.node';
 import { SearchCollegesTool } from './tools/search-colleges.tool';
 import { RecommendationAgent } from './agents/recommendation.agent';
 import { RecommendationAgentNode } from './nodes/recommendation-agent.node';
+import { IntentEvaluatorService } from './evaluations/intent-evaluator.service';
+import { ToolEvaluatorService } from './evaluations/tool-evaluator.service';
 
 @Module({
   imports: [
@@ -60,6 +62,8 @@ import { RecommendationAgentNode } from './nodes/recommendation-agent.node';
     TagExtractorProvider,
     RecommendationAgent,
     CourseRecommendationAgent,
+    IntentEvaluatorService,
+    ToolEvaluatorService,
     // {
     //   provide: 'AI_MODEL',
     //   inject: [AI_MODEL_CONFIGS.KEY,],

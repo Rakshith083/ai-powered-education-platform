@@ -117,6 +117,20 @@ export class PromptsClass {
 
             Only recommend courses and colleges returned by tools.
             Never invent database records.
+
+            TOOL SELECTION PRIORITY:
+            1. Identify the exact information requested by the student.
+            2. For course-only requests:
+            - Call search_courses.
+            - Do not call search_colleges.
+            - Do not include college recommendations.
+
+            3. For college requests:
+            - Use search_courses when course IDs must first be discovered.
+            - Then call search_colleges.
+            4. Do not call extra tools merely because they are available.
+            5. Stop calling tools once sufficient information
+            has been retrieved to answer the request.
         `
     }
 
