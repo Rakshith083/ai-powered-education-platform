@@ -5,7 +5,54 @@ import { Intent } from "../graph/enums/intent.enum";
 @Injectable()
 export class PromptsClass {
 
-    // public searchCoursePrompt(
+    tagsExtractionUpdatedPrompt() {
+        // const previousMessages = messages.slice(0, -1);
+        // const history = previousMessages.slice(-8)
+        //     .map(m => ({
+        //         role: m.getType(),
+        //         content: m.content,
+        //     }))
+        //     .join('\n');;
+
+        return `
+            You are a precise course-interest extraction system.
+
+            AVAILABLE TAGS:
+            {availableTags}
+
+            TASK:
+            Identify the student's actual interests from the
+            current user message.
+
+            IMPORTANT:
+            AVAILABLE TAGS is a vocabulary of allowed values.
+            It is NOT a list of the student's interests.
+
+            RULES:
+            1. Select only tags that match the student's interests.
+            2. Never return all available tags.
+            3. Use previous conversation messages only when the current message refers to earlier interests.
+            4. For references such as "those fields", identify the specific interests mentioned earlier.
+            5. Do not include unrelated tags.
+            6. Do not expand into every related technical field.
+            7. Return an empty array if no relevant interests exist.
+            8. Every returned tag must exactly match an entry in AVAILABLE TAGS.
+            9. Prioritize the student's previous messages over the assistant's recommendations.
+            10. Do not treat every course or college mentioned by the assistant as a new student interest.
+
+            FOLLOW-UP RULES:
+            - Preserve the student's original interests.
+            - Do not replace original interests with related specializations.
+            - Do not introduce additional interests unless the student explicitly mentions them.
+            - Treat AI recommendations as suggestions, not as newly expressed student interests.
+
+            OUTPUT:
+            {{"relevant_interests":["Tag1","Tag2"]}}
+
+            Return valid JSON only.
+    `;
+    }
+
     tagsExtractionPrompt(
         message: string,
         availableTags: string[],
