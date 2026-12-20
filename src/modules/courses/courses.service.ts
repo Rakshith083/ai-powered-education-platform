@@ -46,4 +46,9 @@ export class CoursesService {
         return { courses, totalCourseCount: count }
 
     }
+
+    public async getCourseById(id: number) {
+        this.logger.log('fetching course details by Id '+id)
+        return await this.courseRepo.findOneBy({ id });
+    }
 }

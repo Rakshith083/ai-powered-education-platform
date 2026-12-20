@@ -25,7 +25,8 @@ export class RecommendationAgent {
                 model: this.model.getModel(),
                 tools: [
                     this.searchCoursesTool.searchCourseByInterestTool(),
-                    this.searchCollegesTool.searchCollegesByCourseIdsTool()
+                    this.searchCollegesTool.searchCollegesByCourseIdsTool(),
+                    this.searchCoursesTool.getCourseDetailTool()
                 ],
                 systemPrompt: this.prompts.recommendationAgentPrompt(),
                 responseFormat: RecommendationOutputSchema,

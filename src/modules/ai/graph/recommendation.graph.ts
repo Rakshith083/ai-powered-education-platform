@@ -66,7 +66,8 @@ export class RecommendationGraph {
             // search_colleges: "search_colleges",
             list_colleges: "list_colleges",
             list_courses: "list_courses",
-            recommend: 'extract_tags'
+            recommend: 'extract_tags',
+            course_details: 'recommendation_agent'
         });
         // graph.addEdge("extract_tags", "search_courses");
         graph.addEdge("extract_tags", "recommendation_agent");
@@ -94,6 +95,8 @@ export class RecommendationGraph {
             case Intent.RECOMMEND_COURSES:
             case Intent.RECOMMEND_COLLEGES:
                 return "recommend";
+            case Intent.COURSE_DETAILS:
+                return 'course_details'
 
             default:
                 return "extract_tags";
