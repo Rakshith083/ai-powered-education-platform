@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import { Annotation, END, MemorySaver, messagesStateReducer, START, StateGraph } from "@langchain/langgraph";
 
 import { RecommendationState } from "./interfaces/recommendation-state.interface";
@@ -13,12 +13,12 @@ import { ListCoursesNode } from "../nodes/list-courses.node";
 import { RecommendationAgentNode } from "../nodes/recommendation-agent.node";
 import { RecommendationOutput } from "../schemas/recommendation-output.schema";
 import { BaseMessage, HumanMessage } from "langchain";
+import { PostgresSaver } from "@langchain/langgraph-checkpoint-postgres";
 
 @Injectable()
 export class RecommendationGraph {
 
     private readonly app;
-    private readonly checkPointer = new MemorySaver()
 
     constructor(
         private readonly extractTagsNode: ExtractTagsNode,
@@ -28,7 +28,11 @@ export class RecommendationGraph {
         private readonly intentClassifier: IntentClassifierNode,
         private readonly listClassifierNode: ListCollegesNode,
         private readonly listCoursesNode: ListCoursesNode,
-        private readonly recommendationAgentNode: RecommendationAgentNode
+        private readonly recommendationAgentNode: RecommendationAgentNode,
+
+        @Inject('POSTGRES_CHECKPOINTER')
+        private readonly checkpointer: PostgresSaver,
+
     ) {
 
         const stateAnnotation = Annotation.Root({
@@ -74,9 +78,8 @@ export class RecommendationGraph {
         graph.addEdge("list_courses", 'generate_response');
         graph.addEdge("generate_response", END);
 
-        this.app = graph.compile({
-            checkpointer: this.checkPointer
-        });
+        // this.app = graph.compile({ checkpointer: new MemorySaver() });
+        this.app = graph.compile({ checkpointer: this.checkpointer });
     }
 
     // Routing helper method
