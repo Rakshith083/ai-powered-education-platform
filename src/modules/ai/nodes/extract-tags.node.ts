@@ -11,7 +11,7 @@ export class ExtractTagsNode {
     private logger = new CustomLogger(ExtractTagsNode.name)
     async execute(state: RecommendationState): Promise<RecommendationState> {
         this.logger.log("Running tag extractor")
-        state.tags = await this.tagExtractor.extract(state.message)
+        state.tags = await this.tagExtractor.extract(state)
         return state;
     }
 }

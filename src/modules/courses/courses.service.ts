@@ -16,10 +16,11 @@ export class CoursesService {
     private readonly logger = new CustomLogger(CoursesService.name)
 
     public async findCoursesByTags(tags: string[]): Promise<Course[]> {
-        this.logger.log(`fetching courses by tags`);
+        this.logger.log(`fetching courses for :${JSON.stringify(tags)} tags`);
         if (tags.length === 0) {
             this.logger.log(`No tags found`)
-            throw new NotFoundException('No Tags found');
+            // throw new NotFoundException('No Tags found');
+            return [];
         }
         const tagsArr: string[] = tags.map(
             item => `%${item.toLowerCase()}%`,
@@ -35,7 +36,7 @@ export class CoursesService {
                 { tagsArr },
             )
             .getMany()
-
+        this.logger.log(`${courses.length} courses found`)
         return courses;
     }
 

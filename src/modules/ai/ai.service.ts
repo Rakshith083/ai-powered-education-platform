@@ -3,6 +3,7 @@ import { CourseRecommendationAgent } from "./agents/course-recommendation.agent"
 import { TagExtractorProvider } from "./provider/tag-extractor.provider.ts";
 import { PromptsClass } from "./prompts/prompts";
 import { RecommendationGraph } from "./graph/recommendation.graph";
+import { IntentEvaluatorService } from "./evaluations/intent-evaluator.service";
 
 @Injectable()
 export class AiService {
@@ -10,10 +11,12 @@ export class AiService {
         private readonly tagExtractor: TagExtractorProvider,
         private readonly courseRecommendationAgent: CourseRecommendationAgent,
         private readonly prompts: PromptsClass,
-        private readonly recommendationGraph: RecommendationGraph
+        private readonly recommendationGraph: RecommendationGraph,
+        private readonly intentEvaluatorService:IntentEvaluatorService
+
     ) { }
 
-    async chat(message: string) {
+    async chat(message: string, thread_id: string) {
 
         /*
          * Reference implementation: direct model invocation.
@@ -60,7 +63,7 @@ export class AiService {
         // Active implementation: invoke the recommendation graph.
         // The graph coordinates intent classification, tag extraction, course/college
         // searches, and final response generation.
-        const result = await this.recommendationGraph.execute(message)
+        const result = await this.recommendationGraph.execute(message, thread_id)
         return result;
     }
 }

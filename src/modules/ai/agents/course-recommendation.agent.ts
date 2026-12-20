@@ -1,7 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { createAgent, tool } from "langchain";
-import { z } from "zod";
-import { CoursesService } from "../../courses/courses.service";
 import type { AiModel } from "../models/interfaces/ai-model.interface";
 import { SearchCoursesTool } from "../tools/search-courses.tool";
 

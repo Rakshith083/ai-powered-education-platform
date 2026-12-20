@@ -3,7 +3,7 @@ import { AiService } from './ai.service';
 import { AiController } from './ai.controller';
 import { GeminiChatModel } from './models/gemini-chat.model';
 import { ConfigModule } from '@nestjs/config';
-import type { ConfigType } from '@nestjs/config';
+import { ConfigService, ConfigType } from '@nestjs/config';
 import { AI_MODEL_CONFIGS } from './configs/ai-model.config';
 import { SearchCoursesTool } from './tools/search-courses.tool';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -27,6 +27,12 @@ import { IntentClassifierNode } from './nodes/intent-classifier.node';
 import { UniversalChatModel } from './models/universal-chat.model';
 import { ListCollegesNode } from './nodes/list-colleges.node';
 import { ListCoursesNode } from './nodes/list-courses.node';
+import { SearchCollegesTool } from './tools/search-colleges.tool';
+import { RecommendationAgent } from './agents/recommendation.agent';
+import { RecommendationAgentNode } from './nodes/recommendation-agent.node';
+import { IntentEvaluatorService } from './evaluations/intent-evaluator.service';
+import { ToolEvaluatorService } from './evaluations/tool-evaluator.service';
+import { PostgresSaver } from '@langchain/langgraph-checkpoint-postgres';
 
 @Module({
   imports: [
@@ -49,11 +55,16 @@ import { ListCoursesNode } from './nodes/list-courses.node';
     IntentClassifierNode,
     ListCollegesNode,
     ListCoursesNode,
+    RecommendationAgentNode,
     PromptsClass,
     SearchCoursesTool,
+    SearchCollegesTool,
     InterestAgent,
     TagExtractorProvider,
+    RecommendationAgent,
     CourseRecommendationAgent,
+    IntentEvaluatorService,
+    ToolEvaluatorService,
     // {
     //   provide: 'AI_MODEL',
     //   inject: [AI_MODEL_CONFIGS.KEY,],
@@ -76,6 +87,22 @@ import { ListCoursesNode } from './nodes/list-courses.node';
       useFactory: async (aiconfigs: ConfigType<typeof AI_MODEL_CONFIGS>,) => {
         return await UniversalChatModel.create(aiconfigs)
       }
+    },
+    {
+      provide: 'POSTGRES_CHECKPOINTER',
+      inject: [ConfigService],
+      useFactory: async (configService: ConfigService) => {
+        const db_name: string = configService.getOrThrow<string>('DB_NAME');
+        const db_port: number = configService.getOrThrow<number>('DB_PORT');
+        const db_user: string = configService.getOrThrow<string>('DB_USERNAME');
+        const db_pwd: string = configService.getOrThrow<string>('DB_PASSWORD');
+        const db_host: string = configService.getOrThrow<string>('DB_HOST');
+
+        const connectionString = `postgresql://${encodeURIComponent(db_user)}:${encodeURIComponent(db_pwd)}@${db_host}:${db_port}/${db_name}`;
+        const checkpointer = PostgresSaver.fromConnString(connectionString);
+        await checkpointer.setup();
+        return checkpointer;
+      },
     }
   ],
   controllers: [AiController],

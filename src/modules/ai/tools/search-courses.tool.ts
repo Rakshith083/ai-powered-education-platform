@@ -8,6 +8,7 @@ import { CourseRecommendation } from "./interfaces/course-recommendation.interfa
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
 import { CoursesService } from "src/modules/courses/courses.service";
+import { CustomLogger } from "src/common/logger/custom-logger/custom-logger";
 
 @Injectable()
 export class SearchCoursesTool {
@@ -23,7 +24,7 @@ export class SearchCoursesTool {
 
         private readonly coursesService: CoursesService
     ) { }
-
+    private readonly logger = new CustomLogger(SearchCoursesTool.name)
     async execute(interests: string[],): Promise<CourseRecommendation[]> {
 
         const whereConditions = interests.flatMap(
@@ -92,18 +93,23 @@ export class SearchCoursesTool {
     }
 
     public searchCourseByInterestTool() {
+        this.logger.log('Executing tool [searchCourseByInterestTool]')
         return tool(
             async ({ tags, interests }) => {
                 // const extracted_tags = await this.tagExtractor.extract(message);
                 const courses = await this.coursesService.findCoursesByTags(tags);
-                return courses.map(c => ({ id: c.id, name: c.name, desciption: c.description, "duration":c.duration }));
+                return courses.map(c => ({ id: c.id, name: c.name, description: c.description, "duration": c.duration }));
             },
             {
                 name: "search_courses",
                 // description: "Search courses using course tags. The tags must contain valid course tag names.",
-                description: "Search for courses that match the supplied course tags, which are derived from the student's interests. Use this tool when you need to retrieve relevant courses.",
+                description: `
+                Search courses based on student interests.
+                Use valid database course tags to find matching courses.
+                Return courses that match the supplied tags.
+            `,
                 schema: z.object({
-                    interests: z.array(z.string()),
+                    interests: z.array(z.string()).optional(),
                     tags: z.array(z.string()),
                 })
             }
